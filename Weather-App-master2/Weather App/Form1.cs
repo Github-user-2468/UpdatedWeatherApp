@@ -9,60 +9,67 @@ using System.Drawing.Drawing2D;
 using System.Runtime.CompilerServices;
 using static WeatherService;
 using System.Collections.Generic;
+using System.Text;
 
 namespace Weather_App
 {
     public partial class Form1 : Form
     {
+        // Variables to store the full-size radar image and initial gradient colors
         private Image fullSizeRadarImage;
         private Color initialColor = ColorTranslator.FromHtml("#173253");
         private Color intialEndColor = ColorTranslator.FromHtml("#6889a8");
-        private string currentTemperatureUnit = "Fahrenheit";
+        private string currentTemperatureUnit = "Fahrenheit"; // Default temperature unit
 
+       
         public Form1()
         {
             InitializeComponent();
-            PopulateStatesComboBox();
+            PopulateStatesComboBox(); // Populate the states combo box with US states
             this.BackColor = Color.White;
 
+            // Optimize form rendering for better performance
             this.SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
             this.DoubleBuffered = true;
 
+            // Initially hide the radar image and button
             RadarPictureBox.Visible = false;
             RadarBTN.Visible = false;
         }
 
-
+        // Override the OnPaint method to draw a gradient background
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
 
-            // Create a gradient brush
+            // Create a gradient brush for the background
             Rectangle gradientRect = new Rectangle(0, 0, this.Width, this.Height);
             using (LinearGradientBrush brush = new LinearGradientBrush(
                 gradientRect,
-
                 initialColor, // Start color
                 intialEndColor, // End color
                 LinearGradientMode.Vertical)) // Gradient direction
             {
+                // Set background and text colors for specific controls
                 ColorBox.BackColor = Color.FromArgb(180, ColorTranslator.FromHtml("#1a1d3c"));
                 Citylabel.BackColor = Color.FromArgb(180, ColorTranslator.FromHtml("#1a1d3c"));
                 Citylabel.ForeColor = Color.White;
                 Statelabel.BackColor = Color.FromArgb(30, ColorTranslator.FromHtml("#1a1d3c"));
                 Statelabel.ForeColor = Color.White;
+
                 // Fill the form with the gradient
                 e.Graphics.FillRectangle(brush, gradientRect);
-
             }
         }
 
+        // Event handler for form load (currently empty)
         private void Form1_Load(object sender, EventArgs e)
         {
-
         }
+
+        // Populate the states combo box with US states
         private void PopulateStatesComboBox()
         {
             string[] states = {
@@ -75,64 +82,59 @@ namespace Weather_App
                 "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
             };
 
-            StateComboBox.Items.AddRange(states);
-            StateComboBox.SelectedIndex = 0;
+            StateComboBox.Items.AddRange(states); // Add states to the combo box
+            StateComboBox.SelectedIndex = 0; // Set the default selected state
         }
 
-
+        // Event handler for the search button click
         private async void Searchbutton_Click(object sender, EventArgs e)
         {
-            string city = CityTextBox.Text;
-            string state = StateComboBox.SelectedItem.ToString();
+            string city = CityTextBox.Text; // Get the city from the text box
+            string state = StateComboBox.SelectedItem.ToString(); // Get the selected state
 
             WeatherService weatherService = new WeatherService();
 
-            // Fetch latitude and longitude
+            // Fetch latitude and longitude for the city and state
             var (lat, lon) = await weatherService.GetLatLonFromOpenWeatherMap(city, state);
 
-            //Gets icon beside temperture label for display
-            var weatherData = await weatherService.GetWeatherDataFromOpenWeather(lat, lon); // Just for icon FOR NOW
-           
+            // Fetch weather data for the location
+            var weatherData = await weatherService.GetWeatherDataFromOpenWeather(lat, lon);
 
             if (lat != 0 && lon != 0)
             {
-               
-                //Icon for beside temp
+                // Display the weather icon
                 var Info = weatherData.ToObject<WeatherInfo>();
-                WeatherIcon.ImageLocation = "https://openweathermap.org/img/w/" + Info.weather[0].icon + ".png"; // Displays the icon
+                WeatherIcon.ImageLocation = "https://openweathermap.org/img/w/" + Info.weather[0].icon + ".png";
 
                 // Fetch sunrise and sunset times
                 var (sunriseTime, sunsetTime) = await weatherService.GetSunriseSunsetTimes(lat, lon);
 
-                // Fetch weather data
+                // Fetch weather data from the National Weather Service (NWS)
                 var combinedForecastData = await weatherService.FetchWeatherDataFromNWS(lat, lon);
 
                 if (combinedForecastData != null)
                 {
-                    // Access the hourly forecast (ensure it's a JObject)
+                    // Display hourly forecast
                     var hourlyForecast = combinedForecastData["hourlyForecast"] as JObject;
                     if (hourlyForecast != null)
                     {
-                        DisplayWeatherData(hourlyForecast); // Display the hourly forecast
+                        DisplayWeatherData(hourlyForecast);
                     }
 
-                    // Access the regular forecast (ensure it's a JObject)
+                    // Display daily forecast
                     var forecast = combinedForecastData["forecast"] as JObject;
                     if (forecast != null)
                     {
                         DisplayForecast(forecast);
-                        // Process and display the daily forecast
                         var dailyForecasts = weatherService.ProcessDailyForecastData(forecast);
                         DisplayDailyForecast(dailyForecasts);
-
                     }
 
-                    // Update the background image based on the current time
+                    // Update the background based on the time of day
                     UpdateBackground(sunriseTime, sunsetTime);
 
-                    // Display sunrise and sunset times in the UI
+                    // Display sunrise and sunset times
                     DisplaySunriseSunsetTimes(sunriseTime, sunsetTime);
-
                 }
                 else
                 {
@@ -146,7 +148,7 @@ namespace Weather_App
                     string radarUrl = $"https://radar.weather.gov/ridge/standard/{radarStation}_0.gif";
                     await LoadRadarImage(radarUrl);
 
-                    // Show the radar PictureBox and enlarge button
+                    // Show the radar image and button
                     RadarPictureBox.Visible = true;
                     RadarBTN.Visible = true;
                 }
@@ -154,12 +156,17 @@ namespace Weather_App
                 {
                     MessageBox.Show("Radar station not found.");
                 }
+
+                // Display weather alerts
+                await DisplayWeatherAlerts(lat, lon);
             }
             else
             {
                 MessageBox.Show("City not found.");
             }
         }
+
+        // Display the forecast data in the UI
         private async void DisplayForecast(JObject forecast)
         {
             var periods = forecast["properties"]["periods"] as JArray;
@@ -169,14 +176,10 @@ namespace Weather_App
                 return;
             }
 
-            // Get the first period
+            // Extract data for the first period
             var period = periods[0];
-
-            // Extract detailed forecast
             string detailForecast = period["detailedForecast"].ToString();
-
-            // Extract precipitation probability
-            string precipitation = "0"; 
+            string precipitation = "0";
             var probabilityOfPrecipitation = period["probabilityOfPrecipitation"];
             if (probabilityOfPrecipitation != null)
             {
@@ -187,28 +190,25 @@ namespace Weather_App
                 }
             }
 
-            // Update UI labels
+            // Update UI labels with forecast data
             pertilabel.Text = "Precipitation: " + precipitation + "%";
             detailForecastlbl.Text = detailForecast;
         }
+
+        // Display hourly weather data in the UI
         private async void DisplayWeatherData(JObject hourlyForecast)
         {
-           // listBox1.Items.Clear();
-
             var periods = hourlyForecast["properties"]["periods"] as JArray;
 
             if (periods != null && periods.Count > 0)
             {
-                // Clear any existing controls in the flowLayoutPanel1
-                flowLayoutPanel1.Controls.Clear();
+                flowLayoutPanel1.Controls.Clear(); // Clear existing controls
 
-                
-                // Display data for the next 24 periods (or all available periods if fewer than 24)
-                int maxPeriods = Math.Min(24, periods.Count); // Ensure we don't exceed 24 periods
+                // Display data for the next 24 periods
+                int maxPeriods = Math.Min(24, periods.Count);
                 for (int i = 0; i < maxPeriods; i++)
                 {
-                    
-                    // Create new labels and PictureBox for each period
+                    // Create labels and PictureBox for each period
                     Label timeLabel = new Label();
                     Label tempLabel = new Label();
                     PictureBox pictureBox = new PictureBox();
@@ -216,7 +216,7 @@ namespace Weather_App
                     // Display data for the current period
                     await DisplayPeriodData(periods[i], timeLabel, tempLabel, pictureBox, i);
 
-                    // Add the current period's data to the flowLayoutPanel1
+                    // Add the period's data to the flowLayoutPanel
                     AddPeriodToFlowLayoutPanel(periods[i], pictureBox.Image, timeLabel.Text, tempLabel.Text, i);
                 }
             }
@@ -225,82 +225,82 @@ namespace Weather_App
                 MessageBox.Show("No weather data available.");
             }
         }
-        // Helper method to add a period's data to the flowLayoutPanel1
+
+        // Helper method to add a period's data to the flowLayoutPanel
         private void AddPeriodToFlowLayoutPanel(JToken period, Image icon, string time, string temperature, int periodIndex)
         {
-            // Create a new Panel to hold the controls for this period
+            // Create a panel to hold the controls for this period
             Panel periodPanel = new Panel();
             periodPanel.Size = new Size(100, 150);
 
-
+            // Create and configure the time label
             Label timeLabel = new Label();
-            timeLabel.TextAlign = ContentAlignment.MiddleCenter; // Center-align the text
-            timeLabel.AutoSize = false; // Disable auto-sizing
-            timeLabel.Size = new Size(80, 20); // Set a fixed size
-            timeLabel.Location = new Point((periodPanel.Width - timeLabel.Width) / 2, 10); // Center horizontally
-            timeLabel.Text = time; // Set the time text
-            timeLabel.BackColor = Color.Transparent; // Set background to transparent
-            timeLabel.ForeColor = Color.White; // Set text color (adjust as needed)
+            timeLabel.TextAlign = ContentAlignment.MiddleCenter;
+            timeLabel.AutoSize = false;
+            timeLabel.Size = new Size(80, 20);
+            timeLabel.Location = new Point((periodPanel.Width - timeLabel.Width) / 2, 10);
+            timeLabel.Text = time;
+            timeLabel.BackColor = Color.Transparent;
+            timeLabel.ForeColor = Color.White;
 
-            // Create and configure the PictureBox
+            // Create and configure the PictureBox for the weather icon
             PictureBox pictureBox = new PictureBox();
-            pictureBox.Size = new Size(60, 60); // Adjust size as needed
-            pictureBox.Location = new Point((periodPanel.Width - pictureBox.Width) / 2, timeLabel.Bottom + 5); // Center horizontally and position below the time label
-            pictureBox.Image = icon; // Set the image from the period
-            pictureBox.SizeMode = PictureBoxSizeMode.StretchImage; // Stretch the image to fit
+            pictureBox.Size = new Size(60, 60);
+            pictureBox.Location = new Point((periodPanel.Width - pictureBox.Width) / 2, timeLabel.Bottom + 5);
+            pictureBox.Image = icon;
+            pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
 
-            // Create and configure the Temperature Label (below the PictureBox)
+            // Create and configure the temperature label
             Label tempLabel = new Label();
-            tempLabel.TextAlign = ContentAlignment.MiddleCenter; // Center-align the text
-            tempLabel.AutoSize = false; // Disable auto-sizing
-            tempLabel.Size = new Size(80, 20); // Set a fixed size
-            tempLabel.Location = new Point((periodPanel.Width - tempLabel.Width) / 2, pictureBox.Bottom + 5); // Center horizontally and position below the PictureBox
-            tempLabel.Text = temperature; // Set the temperature text
-            tempLabel.BackColor = Color.Transparent; // Set background to transparent
-            tempLabel.ForeColor = Color.White; // Set text color (adjust as needed)
+            tempLabel.TextAlign = ContentAlignment.MiddleCenter;
+            tempLabel.AutoSize = false;
+            tempLabel.Size = new Size(80, 20);
+            tempLabel.Location = new Point((periodPanel.Width - tempLabel.Width) / 2, pictureBox.Bottom + 5);
+            tempLabel.Text = temperature;
+            tempLabel.BackColor = Color.Transparent;
+            tempLabel.ForeColor = Color.White;
 
-            // Add the controls to the periodPanel
+            // Add controls to the panel
             periodPanel.Controls.Add(timeLabel);
             periodPanel.Controls.Add(pictureBox);
             periodPanel.Controls.Add(tempLabel);
 
-            // Add the periodPanel to the flowLayoutPanel1
+            // Add the panel to the flowLayoutPanel
             flowLayoutPanel1.Controls.Add(periodPanel);
         }
+
+        // Display data for a specific period
         private async Task DisplayPeriodData(JToken period, Label timeLabel, Label tempLabel, PictureBox pictureBox, int periodIndex)
         {
             string iconUrl = period["icon"].ToString();
-            await LoadImageAsync(iconUrl, pictureBox); // Pass the specific PictureBox
+            await LoadImageAsync(iconUrl, pictureBox); // Load the weather icon
 
             string temperature = period["temperature"].ToString();
             string shortForecast = period["shortForecast"].ToString();
             string windSpeed = period["windSpeed"].ToString();
             string humidity = period["relativeHumidity"]["value"].ToString();
-       
 
-            // Parse the start time with the time zone (DateTimeOffset will handle the offset)
+            // Parse the start time with the time zone
             DateTimeOffset periodStartTime = DateTimeOffset.Parse(period["startTime"].ToString());
 
-
-            // Special handling for period 0
+            // Special handling for the first period (current weather)
             if (periodIndex == 0)
-                {
-                    
-                    timeLabel.Text = "Now"; // Display "Now" for period 0
-                    tempLabel.Text = temperature + "\u00B0"; // Display temperature
-                    ShortForcastLabel.Text = shortForecast; // Display short forecast outside of the panel
-                    templabel1.Text = temperature + "\u00B0"; // Display temperature outside of the panel
-                    windlabel1.Text = "windSpeed: " + windSpeed;
-                    humlabel.Text = "Humidity: " + humidity + "%";
-                }
-                else
-                {
-                    timeLabel.Text = periodStartTime.ToString("h:mm tt"); // Format the time
-                    tempLabel.Text = temperature + "\u00B0"; // Display temperature
-                }
+            {
+                timeLabel.Text = "Now";
+                tempLabel.Text = temperature + "\u00B0";
+                ShortForcastLabel.Text = shortForecast;
+                templabel1.Text = temperature + "\u00B0";
+                windlabel1.Text = "windSpeed: " + windSpeed;
+                humlabel.Text = "Humidity: " + humidity + "%";
             }
-        
+            else
+            {
+                timeLabel.Text = periodStartTime.ToString("h:mm tt");
+                tempLabel.Text = temperature + "\u00B0";
+            }
+        }
 
+        // Load an image from a URL asynchronously
         private async Task LoadImageAsync(string url, PictureBox pictureBox)
         {
             try
@@ -310,16 +310,14 @@ namespace Weather_App
                     // Add a User-Agent header to the request
                     client.DefaultRequestHeaders.UserAgent.ParseAdd("YourAppName/1.0 (your-email@example.com)");
 
-                    // Fetch the image data from the URL
+                    // Fetch the image data
                     byte[] imageData = await client.GetByteArrayAsync(url);
 
                     // Convert the byte array to an Image object
                     using (var ms = new System.IO.MemoryStream(imageData))
                     {
                         var image = Image.FromStream(ms);
-
-                        // Assign the image to the specific PictureBox
-                        pictureBox.Image = image;
+                        pictureBox.Image = image; // Assign the image to the PictureBox
                     }
                 }
             }
@@ -329,9 +327,48 @@ namespace Weather_App
             }
         }
 
+        // Display weather alerts for the location
+        private async Task DisplayWeatherAlerts(double lat, double lon)
+        {
+            WeatherService weatherService = new WeatherService();
 
+            // Fetch weather alerts
+            var alerts = await weatherService.GetWeatherAlerts(lat, lon);
 
-        // This function updates the background color based on the current time
+            if (alerts != null && alerts.Count > 0)
+            {
+                // Process and display alerts
+                var weatherAlerts = weatherService.ProcessWeatherAlerts(alerts);
+                StringBuilder alertMessage = new StringBuilder();
+                foreach (var alert in weatherAlerts)
+                {
+                    alertMessage.AppendLine($"** {alert.Headline} **");
+                    alertMessage.AppendLine(alert.Description.Substring(0, Math.Min(100, alert.Description.Length)) + "...");
+                    alertMessage.AppendLine();
+                }
+
+                // Show a MessageBox with all alerts
+                DialogResult result = MessageBox.Show(
+                    alertMessage.ToString(),
+                    "Weather Alerts",
+                    MessageBoxButtons.OKCancel,
+                    MessageBoxIcon.Warning
+                );
+
+                // Show detailed alert form if the user clicks "OK"
+                if (result == DialogResult.OK)
+                {
+                    AlertDetailForm detailForm = new AlertDetailForm(weatherAlerts[0]);
+                    detailForm.ShowDialog();
+                }
+            }
+            else
+            {
+                MessageBox.Show("No active weather alerts for this location.", "Weather Alerts", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        // Update the background gradient based on the time of day
         private void UpdateBackground(DateTime sunriseTime, DateTime sunsetTime)
         {
             try
@@ -340,33 +377,29 @@ namespace Weather_App
 
                 if (now >= sunriseTime && now < sunsetTime)
                 {
-                    // Daytime: Set the gradient colors for daytime 
+                    // Daytime gradient colors
                     initialColor = ColorTranslator.FromHtml("#4184f0");
                     intialEndColor = ColorTranslator.FromHtml("#9ecbff");
 
-                    // Changes the fonts 
+                    // Update UI colors for daytime
                     groupBox1.ForeColor = Color.White;
                     templabel1.ForeColor = Color.White;
                     ShortForcastLabel.ForeColor = Color.White;
                     detailForecastlbl.ForeColor = Color.White;
-                    // Search bar label adjustments
                     flowLayoutPanel1.BackColor = Color.FromArgb(30, ColorTranslator.FromHtml("#41718c"));
-
-
                 }
                 else
                 {
-                    // Nighttime: Set the gradient colors for nighttime
+                    // Nighttime gradient colors
                     initialColor = ColorTranslator.FromHtml("#14213a");
                     intialEndColor = ColorTranslator.FromHtml("#4c5c6b");
-                    // Changes the fonts 
+
+                    // Update UI colors for nighttime
                     groupBox1.ForeColor = Color.White;
                     templabel1.ForeColor = Color.White;
                     ShortForcastLabel.ForeColor = Color.White;
                     detailForecastlbl.ForeColor = Color.White;
-                    // Search bar label adjustments
                     flowLayoutPanel1.BackColor = Color.FromArgb(60, Color.Black);
-
                 }
 
                 // Force the form to redraw the background
@@ -378,56 +411,49 @@ namespace Weather_App
             }
         }
 
-
-        //This function displays the sunrise and sunset times in the UI
+        // Display sunrise and sunset times in the UI
         private void DisplaySunriseSunsetTimes(DateTime sunriseTime, DateTime sunsetTime)
         {
-            // Display the sunrise and sunset times in the UI with a 12-hour clock format
             SunriseLabel.Text = "Sunrise: " + sunriseTime.ToString("h:mm tt");
             SunsetLabel.Text = "Sunset: " + sunsetTime.ToString("h:mm tt");
-
         }
-        
 
-
-        //-----------------Temperature Conversion-----------------//
-
-        // Converts Fahrenheit to Celcuis 
+        // Convert Fahrenheit to Celsius
         private double FahrenheitToCelsius(double fahrenheit)
         {
             return (fahrenheit - 32) * 5 / 9;
         }
 
-        // Converts Celsius to Fahrenheit
+        // Convert Celsius to Fahrenheit
         private double CelsiusToFahrenheit(double celsius)
         {
             return (celsius * 9 / 5) + 32;
         }
-        
+
+        // Event handler for Celsius button click
         private void Celsiusbtn_Click(object sender, EventArgs e)
         {
-            // Only update if the current unit is not Celsius
             if (currentTemperatureUnit != "Celsius")
             {
                 UpdateTemperatures(toCelsius: true);
-                currentTemperatureUnit = "Celsius"; // Update the current unit
+                currentTemperatureUnit = "Celsius";
             }
         }
 
+        // Event handler for Fahrenheit button click
         private void Fahrenheitbtn_Click(object sender, EventArgs e)
         {
-            // Only update if the current unit is not Fahrenheit
             if (currentTemperatureUnit != "Fahrenheit")
             {
                 UpdateTemperatures(toCelsius: false);
-                currentTemperatureUnit = "Fahrenheit"; // Update the current unit
+                currentTemperatureUnit = "Fahrenheit";
             }
-            
         }
 
-        // Updates the current Weather Displays acoording to the button that clicked it 
+        // Update temperature displays based on the selected unit
         private void UpdateTemperatures(bool toCelsius)
         {
+            // Update hourly forecast temperatures
             foreach (Control control in flowLayoutPanel1.Controls)
             {
                 if (control is Panel periodPanel)
@@ -439,7 +465,6 @@ namespace Weather_App
                             string text = tempLabel.Text.Replace("°", "").Trim();
                             if (double.TryParse(text, out double tempValue))
                             {
-                                // Convert the temperature
                                 double convertedTemp = toCelsius ? FahrenheitToCelsius(tempValue) : CelsiusToFahrenheit(tempValue);
                                 tempLabel.Text = $"{Math.Round(convertedTemp, 1)}°";
                             }
@@ -447,6 +472,7 @@ namespace Weather_App
                     }
                 }
             }
+
             // Update daily forecast temperatures
             foreach (Control control in flowLayoutPanel2.Controls)
             {
@@ -473,14 +499,11 @@ namespace Weather_App
             }
         }
 
-        //----------------------------------DAILY FORECAST---------------------------------------------//
+        // Display the daily forecast in the UI
         private async void DisplayDailyForecast(List<DailyForecast> dailyForecasts)
         {
-
-
             foreach (var forecast in dailyForecasts)
             {
-
                 // Create a panel for each day's forecast
                 Panel dayPanel = new Panel
                 {
@@ -490,7 +513,8 @@ namespace Weather_App
                     Padding = new Padding(5),
                     Margin = new Padding(5)
                 };
-                // Add gradient background
+
+                // Add gradient background to the panel
                 dayPanel.Paint += (sender, e) =>
                 {
                     using (var brush = new LinearGradientBrush(dayPanel.ClientRectangle, Color.FromArgb(100, 173, 216, 230), Color.FromArgb(100, 135, 206, 250), LinearGradientMode.Vertical))
@@ -519,7 +543,7 @@ namespace Weather_App
                     BackColor = Color.Transparent
                 };
 
-                // Load the NWS icon
+                // Load the weather icon
                 await LoadImageAsync(forecast.Icon, iconBox);
 
                 // Add temperature range label
@@ -532,32 +556,31 @@ namespace Weather_App
                     Size = new Size(110, 20),
                     TextAlign = ContentAlignment.MiddleCenter,
                     BackColor = Color.Transparent,
-                    Tag = forecast //store forecast data for temp conversion
+                    Tag = forecast // Store forecast data for temperature conversion
                 };
 
-                // Center elements dynamically
+                // Position controls within the panel
                 dayLabel.Location = new Point((dayPanel.Width - dayLabel.Width) / 2, 10);
                 iconBox.Location = new Point((dayPanel.Width - iconBox.Width) / 2, 40);
                 tempLabel.Location = new Point((dayPanel.Width - tempLabel.Width) / 2, 100);
 
-                // Add controls to the day panel
+                // Add controls to the panel
                 dayPanel.Controls.Add(dayLabel);
                 dayPanel.Controls.Add(iconBox);
                 dayPanel.Controls.Add(tempLabel);
 
-                // Add the day panel to the daily forecast panel
+                // Add the panel to the flowLayoutPanel
                 flowLayoutPanel2.Controls.Add(dayPanel);
             }
-            // Adjust flowLayoutPanel2 width to fit all panels
-            int totalPanelWidth = (120 + 10) * dailyForecasts.Count; // Panel width + margin
-            int containerWidth = flowLayoutPanel2.Parent.ClientSize.Width;
 
+            // Adjust the width of the flowLayoutPanel to fit all panels
+            int totalPanelWidth = (120 + 10) * dailyForecasts.Count;
+            int containerWidth = flowLayoutPanel2.Parent.ClientSize.Width;
             flowLayoutPanel2.Width = totalPanelWidth;
             flowLayoutPanel2.Left = (containerWidth - totalPanelWidth) / 2;
         }
 
-        //---------------------------------- RADAR ---------------------------------------------//
-        // Load radar image fetched from Searchbutton_Click
+        // Load the radar image from a URL
         private async Task LoadRadarImage(string url)
         {
             try
@@ -570,10 +593,10 @@ namespace Weather_App
                     // Convert the byte array into a MemoryStream
                     using (var ms = new System.IO.MemoryStream(imageData))
                     {
-                        // Store full-size image
+                        // Store the full-size image
                         fullSizeRadarImage = Image.FromStream(ms);
 
-                        // Scale image for small PictureBox display
+                        // Scale the image for display in the PictureBox
                         RadarPictureBox.Image = new Bitmap(fullSizeRadarImage, new Size(200, 150));
                     }
                 }
@@ -584,15 +607,13 @@ namespace Weather_App
             }
         }
 
-        // Enlarge Radar image in a new form 
+        // Event handler for the radar button click
         private void RadarBTN_Click(object sender, EventArgs e)
         {
             if (fullSizeRadarImage != null)
             {
-                // Create new for to display the full sized radar
+                // Open a new form to display the full-size radar image
                 RadarViewerForm viewer = new RadarViewerForm(fullSizeRadarImage);
-
-                // Open the form
                 viewer.Show();
             }
             else

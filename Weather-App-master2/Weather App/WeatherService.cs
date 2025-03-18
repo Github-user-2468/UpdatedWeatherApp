@@ -7,21 +7,25 @@ using System.Threading.Tasks;
 
 public class WeatherService
 {
-    private const string OpenWeatherMapApiKey = "005bec145c16210a8131e65a05b7391c";   // API Key (Karigan's Key)
+    // API Key for OpenWeatherMap (replace with your own key)
+    private const string OpenWeatherMapApiKey = "005bec145c16210a8131e65a05b7391c";
 
-    // Get latitude and longitude from OpenWeatherMap
+    // Get latitude and longitude from OpenWeatherMap for a given city and state
     public async Task<(double lat, double lon)> GetLatLonFromOpenWeatherMap(string city, string state)
     {
         using (HttpClient client = new HttpClient())
         {
+            // Construct the URL for the OpenWeatherMap Geocoding API
             string url = $"http://api.openweathermap.org/geo/1.0/direct?q={city},{state},US&limit=1&appid={OpenWeatherMapApiKey}";
             HttpResponseMessage response = await client.GetAsync(url);
 
             if (response.IsSuccessStatusCode)
             {
+                // Parse the JSON response
                 string json = await response.Content.ReadAsStringAsync();
                 var locations = JArray.Parse(json);
 
+                // Extract latitude and longitude from the first result
                 if (locations.Count > 0)
                 {
                     double lat = locations[0]["lat"].ToObject<double>();
@@ -31,22 +35,22 @@ public class WeatherService
             }
         }
 
+        // Return default values if the request fails or no data is found
         return (0, 0);
     }
 
-    //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-    // Function to Get Sunrise and Sunset times from OpenWeather and convert to local time
+    // Get sunrise and sunset times from OpenWeatherMap and convert them to local time
     public async Task<(DateTime sunriseTime, DateTime sunsetTime)> GetSunriseSunsetTimes(double lat, double lon)
     {
         using (HttpClient client = new HttpClient())
         {
-            // Use the Current Weather Data API to fetch sunrise and sunset times
+            // Construct the URL for the OpenWeatherMap Current Weather API
             string url = $"http://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={OpenWeatherMapApiKey}";
             HttpResponseMessage response = await client.GetAsync(url);
 
             if (response.IsSuccessStatusCode)
             {
+                // Parse the JSON response
                 string json = await response.Content.ReadAsStringAsync();
                 var weatherData = JObject.Parse(json);
 
@@ -69,36 +73,40 @@ public class WeatherService
             }
         }
 
-        return (DateTime.MinValue, DateTime.MinValue); // Return default values if the request fails
+        // Return default values if the request fails
+        return (DateTime.MinValue, DateTime.MinValue);
     }
-    
 
-    // This gathers and reads in weather data from OpenWeather Services (STARTED -- RN IT IS JUST FOR AN ICON BUT PAROH IF YOU WANT TO ADD FOR DAILY :) )
+    // Fetch weather data from OpenWeatherMap (currently used for weather icons)
     public async Task<JObject> GetWeatherDataFromOpenWeather(double lat, double lon)
     {
         using (HttpClient client = new HttpClient())
         {
+            // Construct the URL for the OpenWeatherMap Current Weather API
             string url = $"https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={OpenWeatherMapApiKey}";
             HttpResponseMessage response = await client.GetAsync(url);
 
             if (response.IsSuccessStatusCode)
             {
+                // Parse the JSON response
                 string json = await response.Content.ReadAsStringAsync();
                 return JObject.Parse(json);
             }
         }
 
-        return null; // Return null if the request fails
+        // Return null if the request fails
+        return null;
     }
 
-    // Fetch weather data from NWS (for the forecast) and extract timeZone
+    // Fetch weather data from the National Weather Service (NWS) for forecasts
     public async Task<JObject> FetchWeatherDataFromNWS(double lat, double lon)
     {
         using (HttpClient client = new HttpClient())
         {
+            // Add a User-Agent header (required by NWS API)
             client.DefaultRequestHeaders.UserAgent.ParseAdd("YourAppName/1.0 (your@email.com)");
 
-            // Step 1: Get the points data
+            // Step 1: Get the points data (to retrieve forecast URLs)
             string pointsUrl = $"https://api.weather.gov/points/{lat},{lon}";
             HttpResponseMessage pointsResponse = await client.GetAsync(pointsUrl);
 
@@ -107,6 +115,7 @@ public class WeatherService
                 return null; // Return null if the points request fails
             }
 
+            // Parse the points data
             string pointsJson = await pointsResponse.Content.ReadAsStringAsync();
             var pointsData = JObject.Parse(pointsJson);
 
@@ -131,8 +140,7 @@ public class WeatherService
             string forecastJson = await forecastResponse.Content.ReadAsStringAsync();
             var forecastData = JObject.Parse(forecastJson);
 
-            // Extract sunrise and sunset times from the forecast data--------------------------------------
-            // This is needed for the background display and the output of sunrise and sunset times
+            // Extract sunrise and sunset times from the forecast data
             var periods = forecastData["properties"]["periods"] as JArray;
             DateTime sunriseTime = DateTime.MinValue;
             DateTime sunsetTime = DateTime.MinValue;
@@ -165,6 +173,73 @@ public class WeatherService
         }
     }
 
+    // Class to represent weather alerts
+    public class WeatherAlert
+    {
+        public string Headline { get; set; }
+        public string Description { get; set; }
+        public string Severity { get; set; }
+        public DateTime Effective { get; set; }
+        public DateTime Ends { get; set; }
+        public string Instruction { get; set; }
+    }
+
+    // Fetch weather alerts for a given latitude and longitude
+    public async Task<JArray> GetWeatherAlerts(double lat, double lon)
+    {
+        using (HttpClient client = new HttpClient())
+        {
+            // Add a User-Agent header (required by NWS API)
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("WeatherApp/1.0 (your-email@example.com)");
+
+            // Fetch active alerts for the given location
+            string alertsUrl = $"https://api.weather.gov/alerts/active?point={lat},{lon}";
+            HttpResponseMessage response = await client.GetAsync(alertsUrl);
+
+            if (response.IsSuccessStatusCode)
+            {
+                // Parse the JSON response
+                string json = await response.Content.ReadAsStringAsync();
+                var alertsData = JObject.Parse(json);
+
+                // Return the alerts array
+                return alertsData["features"] as JArray;
+            }
+        }
+
+        // Return null if the request fails
+        return null;
+    }
+
+    // Process weather alerts and convert them into a list of WeatherAlert objects
+    public List<WeatherAlert> ProcessWeatherAlerts(JArray alerts)
+    {
+        var weatherAlerts = new List<WeatherAlert>();
+
+        if (alerts != null)
+        {
+            foreach (var alert in alerts)
+            {
+                var properties = alert["properties"];
+                if (properties != null)
+                {
+                    weatherAlerts.Add(new WeatherAlert
+                    {
+                        Headline = properties["headline"]?.ToString(),
+                        Description = properties["description"]?.ToString(),
+                        Severity = properties["severity"]?.ToString(),
+                        Effective = DateTime.Parse(properties["effective"]?.ToString()),
+                        Ends = DateTime.Parse(properties["ends"]?.ToString()),
+                        Instruction = properties["instruction"]?.ToString(),
+                    });
+                }
+            }
+        }
+
+        return weatherAlerts;
+    }
+
+    // Process daily forecast data from NWS and convert it into a list of DailyForecast objects
     public List<DailyForecast> ProcessDailyForecastData(JObject forecastData)
     {
         if (forecastData == null)
@@ -229,12 +304,14 @@ public class WeatherService
             }
         }
 
-        // Convert the dictionary to a list, sort by date, and take the first 5 days
+        // Convert the dictionary to a list, sort by date, and take the first 7 days
         return new List<DailyForecast>(dailyForecasts.Values)
             .OrderBy(d => d.Date)
             .Take(7)
             .ToList();
     }
+
+    // Fetch daily forecast data for a given latitude and longitude
     public async Task<List<DailyForecast>> GetDailyForecast(double lat, double lon)
     {
         var weatherData = await FetchWeatherDataFromNWS(lat, lon);
@@ -248,18 +325,19 @@ public class WeatherService
         return ProcessDailyForecastData(forecastData);
     }
 
-    //CHANGED- Paroh if you want to add to these classes for openWeather.----------------------------------------
-
-    // Fetch weather data from OpenWeather API
+    // Class to represent weather information from OpenWeatherMap
     public class WeatherInfo
     {
         public List<Weather> weather { get; set; }
     }
 
+    // Class to represent weather conditions (used for icons)
     public class Weather
     {
         public string icon { get; set; }  // Icons for weather conditions
     }
+
+    // Class to represent daily forecast data
     public class DailyForecast
     {
         public DateTime Date { get; set; }
@@ -275,19 +353,21 @@ public class WeatherService
         }
     }
 
-    // Retrieves the nearest radar station for a location
+    // Retrieve the nearest radar station for a given latitude and longitude
     public async Task<string> GetRadarStation(double lat, double lon)
     {
         using (HttpClient client = new HttpClient())
         {
+            // Add a User-Agent header (required by NWS API)
             client.DefaultRequestHeaders.UserAgent.ParseAdd("WeatherApp/1.0 (your-email@example.com)");
 
-            // Get the points data
+            // Get the points data (to retrieve radar station ID)
             string pointsUrl = $"https://api.weather.gov/points/{lat},{lon}";
             HttpResponseMessage response = await client.GetAsync(pointsUrl);
 
             if (response.IsSuccessStatusCode)
             {
+                // Parse the JSON response
                 string json = await response.Content.ReadAsStringAsync();
                 var data = JObject.Parse(json);
 
@@ -295,7 +375,10 @@ public class WeatherService
                 return data["properties"]["radarStation"]?.ToString();
             }
         }
-        return null; // Return null if anything fails
+
+        // Return null if the request fails
+        return null;
     }
 }
+
     

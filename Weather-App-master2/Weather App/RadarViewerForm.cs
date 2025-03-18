@@ -12,20 +12,23 @@ namespace Weather_App
 {
     public partial class RadarViewerForm : Form
     {
+        // PictureBox control to display the radar image
         private PictureBox radarPictureBox;
+
+       
         public RadarViewerForm(Image radarImage)
         {
             InitializeComponent();
 
-            // Initialize PictureBox
+            // Initialize the PictureBox control
             radarPictureBox = new PictureBox
             {
-                Dock = DockStyle.Fill,
-                SizeMode = PictureBoxSizeMode.Zoom,
-                Image = radarImage
+                Dock = DockStyle.Fill, // Fill the entire form with the PictureBox
+                SizeMode = PictureBoxSizeMode.Zoom, // Zoom the image to fit the PictureBox
+                Image = radarImage // Set the radar image to display
             };
 
-            // Add PictureBox to the form
+            // Add the PictureBox to the form's controls
             Controls.Add(radarPictureBox);
         }
     }
