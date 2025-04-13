@@ -127,5 +127,17 @@
   <ItemGroup>
     <None Include="Resources\clear-night-sky.png" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\open_in_full.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\WeatherIcon.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\radar.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\storm.ico" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

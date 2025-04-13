@@ -34,9 +34,13 @@ namespace Weather_App
             this.SetStyle(ControlStyles.ResizeRedraw, true);
             this.DoubleBuffered = true;
 
-            // Initially hide the radar image and button
+            // Initially hide controls
             RadarPictureBox.Visible = false;
             RadarBTN.Visible = false;
+            groupBox1.Visible = false;
+            templabel1.Visible = false;
+            ShortForcastLabel.Visible = false;
+            detailForecastlbl.Visible = false;
         }
 
         // Override the OnPaint method to draw a gradient background
@@ -56,7 +60,7 @@ namespace Weather_App
                 ColorBox.BackColor = Color.FromArgb(180, ColorTranslator.FromHtml("#1a1d3c"));
                 Citylabel.BackColor = Color.FromArgb(180, ColorTranslator.FromHtml("#1a1d3c"));
                 Citylabel.ForeColor = Color.White;
-                Statelabel.BackColor = Color.FromArgb(30, ColorTranslator.FromHtml("#1a1d3c"));
+                Statelabel.BackColor = Color.FromArgb(180, ColorTranslator.FromHtml("#1a1d3c"));
                 Statelabel.ForeColor = Color.White;
 
                 // Fill the form with the gradient
@@ -104,7 +108,6 @@ namespace Weather_App
             {
                 // Display the weather icon
                 var Info = weatherData.ToObject<WeatherInfo>();
-                WeatherIcon.ImageLocation = "https://openweathermap.org/img/w/" + Info.weather[0].icon + ".png";
 
                 // Fetch sunrise and sunset times
                 var (sunriseTime, sunsetTime) = await weatherService.GetSunriseSunsetTimes(lat, lon);
@@ -193,6 +196,7 @@ namespace Weather_App
             // Update UI labels with forecast data
             pertilabel.Text = "Precipitation: " + precipitation + "%";
             detailForecastlbl.Text = detailForecast;
+            detailForecastlbl.Visible = true;
         }
 
         // Display hourly weather data in the UI
@@ -283,6 +287,9 @@ namespace Weather_App
             // Parse the start time with the time zone
             DateTimeOffset periodStartTime = DateTimeOffset.Parse(period["startTime"].ToString());
 
+            templabel1.Visible = true;
+            ShortForcastLabel.Visible = true;
+
             // Special handling for the first period (current weather)
             if (periodIndex == 0)
             {
@@ -290,7 +297,7 @@ namespace Weather_App
                 tempLabel.Text = temperature + "\u00B0";
                 ShortForcastLabel.Text = shortForecast;
                 templabel1.Text = temperature + "\u00B0";
-                windlabel1.Text = "windSpeed: " + windSpeed;
+                windlabel1.Text = "Wind Speed: " + windSpeed;
                 humlabel.Text = "Humidity: " + humidity + "%";
             }
             else
@@ -377,6 +384,8 @@ namespace Weather_App
 
                 if (now >= sunriseTime && now < sunsetTime)
                 {
+  
+
                     // Daytime gradient colors
                     initialColor = ColorTranslator.FromHtml("#4184f0");
                     intialEndColor = ColorTranslator.FromHtml("#9ecbff");
@@ -404,6 +413,7 @@ namespace Weather_App
 
                 // Force the form to redraw the background
                 this.Invalidate();
+                groupBox1.Visible = true;
             }
             catch (Exception ex)
             {

@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             this.Citylabel = new System.Windows.Forms.Label();
             this.CityTextBox = new System.Windows.Forms.TextBox();
             this.StateComboBox = new System.Windows.Forms.ComboBox();
@@ -46,12 +47,10 @@
             this.ColorBox = new System.Windows.Forms.Label();
             this.Fahrenheitbtn = new System.Windows.Forms.Button();
             this.Celsiusbtn = new System.Windows.Forms.Button();
-            this.WeatherIcon = new System.Windows.Forms.PictureBox();
             this.flowLayoutPanel2 = new System.Windows.Forms.FlowLayoutPanel();
-            this.RadarPictureBox = new System.Windows.Forms.PictureBox();
             this.RadarBTN = new System.Windows.Forms.Button();
+            this.RadarPictureBox = new System.Windows.Forms.PictureBox();
             this.groupBox1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.WeatherIcon)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.RadarPictureBox)).BeginInit();
             this.SuspendLayout();
             // 
@@ -135,7 +134,7 @@
             this.groupBox1.Controls.Add(this.pertilabel);
             this.groupBox1.Controls.Add(this.windlabel1);
             this.groupBox1.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
-            this.groupBox1.Location = new System.Drawing.Point(646, 66);
+            this.groupBox1.Location = new System.Drawing.Point(420, 75);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Size = new System.Drawing.Size(200, 133);
             this.groupBox1.TabIndex = 20;
@@ -145,7 +144,7 @@
             // SunsetLabel
             // 
             this.SunsetLabel.AutoSize = true;
-            this.SunsetLabel.Location = new System.Drawing.Point(5, 110);
+            this.SunsetLabel.Location = new System.Drawing.Point(7, 108);
             this.SunsetLabel.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.SunsetLabel.Name = "SunsetLabel";
             this.SunsetLabel.Size = new System.Drawing.Size(35, 13);
@@ -155,7 +154,7 @@
             // SunriseLabel
             // 
             this.SunriseLabel.AutoSize = true;
-            this.SunriseLabel.Location = new System.Drawing.Point(5, 90);
+            this.SunriseLabel.Location = new System.Drawing.Point(7, 86);
             this.SunriseLabel.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.SunriseLabel.Name = "SunriseLabel";
             this.SunriseLabel.Size = new System.Drawing.Size(35, 13);
@@ -165,7 +164,7 @@
             // humlabel
             // 
             this.humlabel.AutoSize = true;
-            this.humlabel.Location = new System.Drawing.Point(5, 67);
+            this.humlabel.Location = new System.Drawing.Point(7, 64);
             this.humlabel.Name = "humlabel";
             this.humlabel.Size = new System.Drawing.Size(35, 13);
             this.humlabel.TabIndex = 2;
@@ -174,7 +173,7 @@
             // pertilabel
             // 
             this.pertilabel.AutoSize = true;
-            this.pertilabel.Location = new System.Drawing.Point(5, 43);
+            this.pertilabel.Location = new System.Drawing.Point(7, 42);
             this.pertilabel.Name = "pertilabel";
             this.pertilabel.Size = new System.Drawing.Size(35, 13);
             this.pertilabel.TabIndex = 1;
@@ -242,16 +241,6 @@
             this.Celsiusbtn.UseVisualStyleBackColor = true;
             this.Celsiusbtn.Click += new System.EventHandler(this.Celsiusbtn_Click);
             // 
-            // WeatherIcon
-            // 
-            this.WeatherIcon.BackColor = System.Drawing.Color.Transparent;
-            this.WeatherIcon.Location = new System.Drawing.Point(145, 75);
-            this.WeatherIcon.Margin = new System.Windows.Forms.Padding(2);
-            this.WeatherIcon.Name = "WeatherIcon";
-            this.WeatherIcon.Size = new System.Drawing.Size(67, 60);
-            this.WeatherIcon.TabIndex = 27;
-            this.WeatherIcon.TabStop = false;
-            // 
             // flowLayoutPanel2
             // 
             this.flowLayoutPanel2.BackColor = System.Drawing.Color.Transparent;
@@ -261,23 +250,25 @@
             this.flowLayoutPanel2.TabIndex = 28;
             this.flowLayoutPanel2.WrapContents = false;
             // 
-            // RadarPictureBox
-            // 
-            this.RadarPictureBox.Location = new System.Drawing.Point(448, 65);
-            this.RadarPictureBox.Name = "RadarPictureBox";
-            this.RadarPictureBox.Size = new System.Drawing.Size(166, 124);
-            this.RadarPictureBox.TabIndex = 29;
-            this.RadarPictureBox.TabStop = false;
-            // 
             // RadarBTN
             // 
-            this.RadarBTN.Location = new System.Drawing.Point(488, 202);
+            this.RadarBTN.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.RadarBTN.BackColor = System.Drawing.SystemColors.Control;
+            this.RadarBTN.Location = new System.Drawing.Point(716, 185);
             this.RadarBTN.Name = "RadarBTN";
-            this.RadarBTN.Size = new System.Drawing.Size(75, 23);
+            this.RadarBTN.Size = new System.Drawing.Size(147, 23);
             this.RadarBTN.TabIndex = 30;
-            this.RadarBTN.Text = "View Radar";
-            this.RadarBTN.UseVisualStyleBackColor = true;
+            this.RadarBTN.Text = "Enlarge Radar";
+            this.RadarBTN.UseVisualStyleBackColor = false;
             this.RadarBTN.Click += new System.EventHandler(this.RadarBTN_Click);
+            // 
+            // RadarPictureBox
+            // 
+            this.RadarPictureBox.Location = new System.Drawing.Point(718, 84);
+            this.RadarPictureBox.Name = "RadarPictureBox";
+            this.RadarPictureBox.Size = new System.Drawing.Size(143, 104);
+            this.RadarPictureBox.TabIndex = 29;
+            this.RadarPictureBox.TabStop = false;
             // 
             // Form1
             // 
@@ -288,7 +279,6 @@
             this.Controls.Add(this.RadarBTN);
             this.Controls.Add(this.RadarPictureBox);
             this.Controls.Add(this.flowLayoutPanel2);
-            this.Controls.Add(this.WeatherIcon);
             this.Controls.Add(this.Celsiusbtn);
             this.Controls.Add(this.Fahrenheitbtn);
             this.Controls.Add(this.detailForecastlbl);
@@ -302,13 +292,13 @@
             this.Controls.Add(this.CityTextBox);
             this.Controls.Add(this.Citylabel);
             this.Controls.Add(this.ColorBox);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "Form1";
-            this.Text = "Form1";
+            this.Text = "Weather App";
             this.Load += new System.EventHandler(this.Form1_Load);
             this.BackgroundImageChanged += new System.EventHandler(this.Searchbutton_Click);
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.WeatherIcon)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.RadarPictureBox)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -335,7 +325,6 @@
         private System.Windows.Forms.Label Statelabel;
         private System.Windows.Forms.Button Fahrenheitbtn;
         private System.Windows.Forms.Button Celsiusbtn;
-        private System.Windows.Forms.PictureBox WeatherIcon;
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel2;
         private System.Windows.Forms.PictureBox RadarPictureBox;
         private System.Windows.Forms.Button RadarBTN;
