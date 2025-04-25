@@ -37,7 +37,7 @@ A desktop weather application built with C# and .NET that provides real-time wea
  How to Use the System
  
  1. Navigate to the Right Folder
-    - Open "UpdatedWeatherApp-main" → Inside, you’ll see three folders. Open "Weather-App-master2".
+    - Open "Weather-App-master2".
       
 2. Launch the Application:
    - Open the project in Visual Studio and run it 
