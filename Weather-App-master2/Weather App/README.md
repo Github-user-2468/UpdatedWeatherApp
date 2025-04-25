@@ -32,38 +32,43 @@ A desktop weather application built with C# and .NET that provides real-time wea
 - Dynamic Background:
   - Changes the background gradient based on the time of day (daytime or nighttime).
 
----
+------
 
  How to Use the System
-
-1. Launch the Application:
+ 
+ 1. Navigate to the Right Folder
+    - Unzip the downloaded folder.
+    - Open "UpdatedWeatherApp-main" → Inside, you’ll see three folders. Open "Weather-App-master2".
+      
+2. Launch the Application:
    - Open the project in Visual Studio and run it 
 
-2. Enter Location:
+3. Enter Location:
    - In the application window, enter a city name in the "City" text box.
    - Select a state from the dropdown menu.
 
-3. Fetch Weather Data:
+4. Fetch Weather Data:
    - Click the "Search" button to fetch and display weather data for the selected location.
 
-4. View Weather Information:
+5. View Weather Information:
    - The current weather, including temperature, humidity, wind speed, precipitation, and weather conditions, will be displayed.
    - The hourly forecast for the next 24 hours will be shown in a horizontal scrollable panel.
    - The 7-day daily forecast will be displayed below the hourly forecast.
 
-5. View Weather Alerts:
+6. View Weather Alerts:
    - If there are active weather alerts for the selected location, a message box will pop up with a summary of the alerts.
    - Click "OK" to view detailed information about the first alert in a new window, otherwise click "cancel" to exit.
 
-6. View Radar Images:
+7. View Radar Images:
    - A radar image for the selected location will be displayed above the hourly forecast.
    - Click the "View Radar" button to view the radar image in a larger window.
 
-7. Switch Temperature Units:
+8. Switch Temperature Units:
    - Use the "Celsius" and "Fahrenheit" buttons, on the top right, to switch between temperature units.
 
----
+------
    Prerequisites
+   
 1.API Keys
  In the case the current API key in the application reached the max limit 
 	-Obtain an API key from [OpenWeatherMap] by signing up and the free API key will be on your account page or be sent to you via email. Here is the sign up link: (https://openweathermap.org/home/sign_up).
