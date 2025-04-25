@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 public class WeatherService
 {
     // API Key for OpenWeatherMap (replace with your own key)
-    private const string OpenWeatherMapApiKey = "005bec145c16210a8131e65a05b7391c";
+    private const string OpenWeatherMapApiKey = "11232c228a24553297f18317cb4dc098";
 
     // Get latitude and longitude from OpenWeatherMap for a given city and state
     public async Task<(double lat, double lon)> GetLatLonFromOpenWeatherMap(string city, string state)
